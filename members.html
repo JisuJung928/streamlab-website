@@ -143,7 +143,7 @@
             <sc-for list="{{ g.members }}" as="m" hint-placeholder-count="2">
               <x-import component-from-global-scope="STREAMLabDesignSystem_0015c8.Card" hint-size="100%,280px">
                 <div style="display:flex; flex-direction:column; gap:14px;">
-                  <img src="{{ m.photoSrc }}" alt="{{ m.name }}" style="width:100%; height:240px; object-fit:contain; border-radius:14px; display:block; background:var(--fog-0); border:1px solid var(--border-subtle);">
+                  <img src="{{ m.photo }}" alt="{{ m.name }}" style="width:100%; height:240px; object-fit:contain; border-radius:14px; display:block; background:var(--fog-0); border:1px solid var(--border-subtle);">
                   <div>
                     <p style="margin:0; font-family:var(--font-display); font-size:var(--text-base); color:var(--text-primary);">{{ m.name }}</p>
                   </div>
@@ -166,7 +166,7 @@
         <sc-for list="{{ alumni }}" as="a" hint-placeholder-count="2">
           <x-import component-from-global-scope="STREAMLabDesignSystem_0015c8.Card" hint-size="100%,280px">
             <div style="display:flex; flex-direction:column; gap:14px;">
-              <img src="{{ a.photoSrc }}" alt="{{ a.name }}" style="width:100%; height:240px; object-fit:contain; border-radius:14px; display:block; background:var(--fog-0); border:1px solid var(--border-subtle);">
+              <img src="{{ a.photo }}" alt="{{ a.name }}" style="width:100%; height:240px; object-fit:contain; border-radius:14px; display:block; background:var(--fog-0); border:1px solid var(--border-subtle);">
               <div>
                 <p style="margin:0; font-family:var(--font-display); font-size:var(--text-base); color:var(--text-primary);">{{ a.name }}</p>
                 <p style="margin:0; font-family:var(--font-body); font-size:var(--text-xs); color:var(--text-tertiary);"><strong style="font-weight:700; color:var(--text-secondary);">Affiliation</strong> {{ a.affiliation }}</p>
@@ -183,9 +183,9 @@
     </section>
 
     <section id="join" style="display:flex; flex-direction:column; gap:24px; scroll-margin-top:24px;">
-      <span style="font-family:var(--font-mono); font-size:var(--text-2xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--brand-accent);">Recruiting</span>
-      <h2 style="font-family:var(--font-display); font-size:var(--text-xl); color:var(--text-primary); margin:0;">We are looking for researchers to join us</h2>
-      <p style="margin:0; font-family:var(--font-body); font-size:var(--text-md); color:var(--text-secondary); max-width:760px; line-height:var(--leading-relaxed);">We are currently recruiting highly motivated researchers and students. If you are interested, please get in touch.</p>
+      <span style="font-family:var(--font-mono); font-size:var(--text-2xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--brand-accent);">{{ recruiting.label }}</span>
+      <h2 style="font-family:var(--font-display); font-size:var(--text-xl); color:var(--text-primary); margin:0;">{{ recruiting.heading }}</h2>
+      <p style="margin:0; font-family:var(--font-body); font-size:var(--text-md); color:var(--text-secondary); max-width:760px; line-height:var(--leading-relaxed);">{{ recruiting.message }}</p>
 
       <div style="margin-top:8px;">
         <a href="contact.html" style="white-space:nowrap;"><x-import component-from-global-scope="STREAMLabDesignSystem_0015c8.Button" variant="accent" hint-size="160px,44px">Contact me</x-import></a>
@@ -201,8 +201,14 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  state = { recruiting: null };
+
+  async componentDidMount() {
+    const recruitMod = await import('./recruiting-data.js?v=' + Date.now());
+    this.setState({ recruiting: recruitMod.currentRecruiting() });
+  }
+
   renderVals() {
-    const withPhotoSrc = (list) => list.map(it => ({ ...it, photoSrc: `assets/${it.photoId}.${it.photoExt}` }));
     const degreeGroups = [
       { degree: 'phd', title: 'Ph.D. Students' },
       { degree: 'ms', title: 'M.S. Students' },
@@ -223,16 +229,17 @@ class Component extends DCLogic {
         { label: 'Contact', href: 'contact.html' },
       ],
       // degree: 'phd' | 'ms' | 'undergrad'. Optional role (e.g. 'Integrated M.S.–Ph.D.') shows as a badge.
-      memberGroups: groupByDegree(withPhotoSrc([
-        { photoId: 'member_jae_min_jeong', photoExt: 'jpg', name: 'Jae Min Jeong', degree: 'phd', role: 'Research Trainee', topic: 'Density functional theory\nMachine learning potential\nSolid oxide fuel cell', email: 'zcdsaaa@gmail.com' },
-        { photoId: 'member_jeonghu_mun', photoExt: 'jpg', name: 'Jeonghu Mun', degree: 'undergrad', role: 'Research Trainee', topic: 'Generative AI\nLi battery', email: 'answjdgn123@pknu.ac.kr' },
-        { photoId: 'member_kyurin_park', photoExt: 'jpg', name: 'Kyurin Park', degree: 'undergrad', topic: 'Hydrogen embrittlement', email: 'rbfls7498@pukyong.ac.kr' },
-        { photoId: 'member_yukyeong_kang', photoExt: 'jpg', name: 'Yukyeong Kang', degree: 'undergrad', email: 'dbrud919@naver.com' },
-      ])),
-      alumni: withPhotoSrc([
-        { photoId: 'member_yeojin_kim', photoExt: 'jpg', initials: 'YK', name: 'Yeojin Kim', affiliation: 'Hudson Advanced Materials Korea', role: 'Research Intern', period: '2025.11 - 2026.03' },
-        { photoId: 'member_hyeonseung_ahn', photoExt: 'png', initials: 'HA', name: 'Hyeonseung Ahn', affiliation: 'Ulsan National Institute of Science and Technology', role: 'Research Trainee', coAdvisor: 'Byungjo Kim', period: '2026.01 - 2026.08' },
+      memberGroups: groupByDegree([
+        { photo: 'assets/member_jae_min_jeong.jpg', name: 'Jae Min Jeong', degree: 'phd', role: 'Research Trainee', topic: 'Density functional theory\nMachine learning potential\nSolid oxide fuel cell', email: 'zcdsaaa@gmail.com' },
+        { photo: 'assets/member_jeonghu_mun.jpg', name: 'Jeonghu Mun', degree: 'undergrad', role: 'Research Trainee', topic: 'Generative AI\nLi battery', email: 'answjdgn123@pknu.ac.kr' },
+        { photo: 'assets/member_kyurin_park.jpg', name: 'Kyurin Park', degree: 'undergrad', topic: 'Hydrogen embrittlement', email: 'rbfls7498@pukyong.ac.kr' },
+        { photo: 'assets/member_yukyeong_kang.jpg', name: 'Yukyeong Kang', degree: 'undergrad', email: 'dbrud919@naver.com' },
       ]),
+      alumni: [
+        { photo: 'assets/member_yeojin_kim.jpg', initials: 'YK', name: 'Yeojin Kim', affiliation: 'Hudson Advanced Materials Korea', role: 'Research Intern', period: '2025.11 - 2026.03' },
+        { photo: 'assets/member_hyeonseung_ahn.png', initials: 'HA', name: 'Hyeonseung Ahn', affiliation: 'Ulsan National Institute of Science and Technology', role: 'Research Trainee', coAdvisor: 'Byungjo Kim', period: '2026.01 - 2026.08' },
+      ]),
+      recruiting: this.state.recruiting || { label: '', heading: '', message: '' },
     };
   }
 }

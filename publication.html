@@ -176,7 +176,7 @@ class Component extends DCLogic {
 
   async componentDidMount() {
     const mod = await import('./publication-data.js?v=' + Date.now());
-    this.setState({ rawGroups: mod.PUBLICATIONS, withComputedFields: mod.withComputedFields });
+    this.setState({ rawGroups: mod.PUBLICATIONS, withComputedFields: mod.withComputedFields, FIELD_STYLE: mod.FIELD_STYLE });
   }
 
   toggleTopic = (e) => {
@@ -207,16 +207,10 @@ class Component extends DCLogic {
       .filter(g => g.items.length > 0);
 
     const fieldStyleKeys = ['First-principles calculation', 'Machine learning potential', 'Multi-scale simulation', 'Generative AI for materials', 'AI-driven property prediction'];
-    const FIELD_COLORS = {
-      'First-principles calculation': { bg: 'var(--blue-100)', color: 'var(--brand-primary)' },
-      'Machine learning potential': { bg: 'color-mix(in srgb, var(--navy-800) 14%, white)', color: 'var(--navy-800)' },
-      'Multi-scale simulation': { bg: 'var(--sage-100)', color: 'var(--sage-600)' },
-      'Generative AI for materials': { bg: 'var(--gold-200)', color: 'var(--gold-700)' },
-      'AI-driven property prediction': { bg: 'var(--fog-100)', color: 'var(--fog-700)' },
-    };
+    const FIELD_COLORS = this.state.FIELD_STYLE || {};
     const topicFilters = fieldStyleKeys.map(label => {
       const active = activeTopics.includes(label);
-      const style = FIELD_COLORS[label];
+      const style = FIELD_COLORS[label] || { bg: 'transparent', color: 'var(--text-secondary)' };
       return {
         label,
         bg: active ? style.color : style.bg,

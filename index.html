@@ -44,7 +44,6 @@
     a { color: var(--link); text-decoration: none; }
     a:hover { color: var(--link-hover); text-decoration: underline; }
     body { margin: 0; }
-    image-slot::part(frame) { background: #fff !important; }
   </style>
 </helmet>
 
@@ -133,7 +132,9 @@
         <sc-for list="{{ publications }}" as="pub" hint-placeholder-count="3">
           <div style="background:var(--surface-card); border:1px solid var(--border-subtle); border-left:3px solid var(--brand-primary); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); overflow:hidden; display:flex; flex-direction:column; height:100%; transition:box-shadow var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-standard);" style-hover="box-shadow:var(--shadow-md); transform:translateY(-2px);">
             <div style="width:100%; aspect-ratio:16/9; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; box-sizing:border-box; padding:5%;">
-              <image-slot id="{{ pub.photoId }}" src="{{ pub.photoSrc }}" shape="rect" fit="contain" placeholder="Drop a figure/thumbnail" style="width:100%; height:100%;"></image-slot>
+              <sc-if value="{{ pub.hasPhoto }}" hint-placeholder-val="{{ true }}">
+                <img src="{{ pub.photo }}" alt="{{ pub.title }}" style="width:100%; height:100%; object-fit:contain; display:block;">
+              </sc-if>
             </div>
             <div style="display:flex; flex-direction:column; gap:10px; padding:20px; flex:1;">
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -178,10 +179,9 @@
     </section>
 
     <section id="join" style="display:flex; flex-direction:column; gap:16px; background:var(--surface-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:40px; box-shadow:var(--shadow-md);">
-      <span style="font-family:var(--font-mono); font-size:var(--text-2xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--brand-accent);">Recruiting</span>
-      <h2 style="font-family:var(--font-display); font-size:var(--text-xl); color:var(--text-primary); margin:0;">We are looking for researchers to join us</h2>
-      //<p style="font-family:var(--font-body); font-size:var(--text-md); color:var(--text-secondary); margin:0; max-width:720px; line-height:var(--leading-normal);">We are currently recruiting highly motivated researchers and students. Positions are available as graduate students.</p>
-      <p style="font-family:var(--font-body); font-size:var(--text-md); color:var(--text-secondary); margin:0; max-width:720px; line-height:var(--leading-normal);">We are not currently recruiting new members.</p>
+      <span style="font-family:var(--font-mono); font-size:var(--text-2xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--brand-accent);">{{ recruiting.label }}</span>
+      <h2 style="font-family:var(--font-display); font-size:var(--text-xl); color:var(--text-primary); margin:0;">{{ recruiting.heading }}</h2>
+      <p style="font-family:var(--font-body); font-size:var(--text-md); color:var(--text-secondary); margin:0; max-width:720px; line-height:var(--leading-normal);">{{ recruiting.message }}</p>
       <div>
         <a href="members.html#join" style="white-space:nowrap;"><x-import component-from-global-scope="STREAMLabDesignSystem_0015c8.Button" variant="primary" hint-size="140px,44px">Learn more</x-import></a>
       </div>
@@ -196,12 +196,14 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { rawGroups: null, newsRaw: null };
+  state = { rawGroups: null, newsRaw: null, recruiting: null };
 
   async componentDidMount() {
     const pubMod = await import('./publication-data.js?v=' + Date.now());
     const newsMod = await import('./news-data.js?v=' + Date.now());
+    const recruitMod = await import('./recruiting-data.js?v=' + Date.now());
     this.setState({
+      recruiting: recruitMod.currentRecruiting(),
       rawGroups: pubMod.PUBLICATIONS,
       FIELD_STYLE: pubMod.FIELD_STYLE,
       splitAuthors: pubMod.splitAuthors,
@@ -212,7 +214,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const { rawGroups, FIELD_STYLE, splitAuthors, splitTitle, analyzeAuthorship, newsRaw } = this.state;
+    const { rawGroups, FIELD_STYLE, splitAuthors, splitTitle, analyzeAuthorship, newsRaw, recruiting } = this.state;
 
     // Recent Publications shows only papers where the PI (Jung, J.) is the
     // first author, a co-first author, or a corresponding author — computed
@@ -229,6 +231,7 @@ class Component extends DCLogic {
         });
       publications = eligible.slice(0, 3).map(p => ({
         ...p,
+        hasPhoto: !!p.photo,
         fieldsStyled: p.fields.map(f => ({ label: f, bg: FIELD_STYLE[f].bg, color: FIELD_STYLE[f].color })),
         titleParts: splitTitle ? splitTitle(p.title) : [{ text: p.title, plain: true }],
         authorParts: splitAuthors(p.authors),
@@ -252,6 +255,7 @@ class Component extends DCLogic {
       ],
       publications,
       newsItems,
+      recruiting: recruiting || { label: '', heading: '', message: '' },
     };
   }
 }

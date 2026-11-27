@@ -75,7 +75,7 @@
             <p style="margin:0; font-family:var(--font-body); font-size:var(--text-sm); color:var(--text-secondary); line-height:var(--leading-normal);">{{ item.excerpt }}</p>
             <sc-if value="{{ item.hasImage }}" hint-placeholder-val="{{ false }}">
               <div onClick="{{ item.openLightbox }}" style="width:100%; max-width:420px; height:220px; border-radius:12px; margin-top:6px; overflow:hidden; background:var(--blue-100); cursor:zoom-in;">
-                <image-slot id="{{ item.imageId }}" src="{{ item.imageSrc }}" shape="rect" fit="cover" placeholder="Drop a photo" style="width:100%; height:100%;"></image-slot>
+                <img src="{{ item.photo }}" alt="{{ item.title }}" style="width:100%; height:100%; object-fit:cover; display:block;">
               </div>
             </sc-if>
             <sc-if value="{{ item.hasLink }}" hint-placeholder-val="{{ false }}">
@@ -131,11 +131,11 @@ class Component extends DCLogic {
 
     const newsItems = (newsRaw || []).map(n => ({
       ...n,
-      hasImage: !!n.imageSrc,
+      hasImage: !!n.photo,
       hasLink: !!n.link,
       linkThumbnail: n.link && linkThumbnailUrl ? linkThumbnailUrl(n.link) : '',
       linkDomain: n.link && linkDomain ? linkDomain(n.link) : '',
-      openLightbox: () => this.openLightbox(n.imageSrc),
+      openLightbox: () => this.openLightbox(n.photo),
     }));
 
     return {
