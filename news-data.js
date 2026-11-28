@@ -10,7 +10,7 @@
 // card renders under the item with a live thumbnail of that page.
 
 export const NEWS_ITEMS = [
-  { date: '2026.12.01', title: '2026 H2 Undergraduate Researcher', excerpt: 'Ms. Yukyeong Kang joined the lab as a undergraduate researcher. Welcome!' },
+  { date: '2026.12.01', title: '2026 H2 Undergraduate Researcher', excerpt: 'Ms. Yukyeong Kang and Ms. So Hyeong Kang joined the lab as a undergraduate researcher. Welcome!' },
   { date: '2026.11.25', title: 'Invited seminar at Korea Institute of Energy Research', excerpt: 'Developing Reactive Machine Learning Potentials for Interfacial Chemistry: Model Selection, Data Acquisition, and Reaction Exploration' },
   { date: '2026.11.12', title: 'Invited seminar at the 2nd Workshop of Korea-Japan Joint Research Project', excerpt: 'Extending Atomistic Simulation in Time and Chemical Space with Machine Learning', photo: 'assets/news_unist.png' },
   { date: '2026.09.30', title: '2026 H2 Undergraduate Researcher', excerpt: 'Ms. Kyurin Park joined the lab as a undergraduate researcher. Welcome!' },
