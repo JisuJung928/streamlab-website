@@ -114,7 +114,7 @@ export const PUBLICATIONS = [
   ]},
   { year: '2024', items: [
     { photo: 'assets/paper_jung_modified.jpeg', fields: ['Multi-scale simulation', 'Machine learning potential'], title: 'Modified activation-relaxation technique (ARTn) method tuned for efficient identification of transition states in surface reactions', authors: '**Jung, J.**, An, H., Lee, J. & Han, S.*', venue: 'J. Chem. Theory Comput. 20, 8024', doi: '10.1021/acs.jctc.4c00767' },
-    { fields: ['Machine learning potential'], title: 'Disorder-dependent Li diffusion in Li_{6}PS_{5}Cl investigated by machine learning potential', authors: 'Lee, J.\u2020, Ju, S.\u2020, Hwang, S., You, J., **Jung, J.**, Kang, Y.* & Han, S.*', venue: 'ACS Appl. Mater. Interface 16, 46442', doi: '10.1021/acsami.4c08865' },
+    { fields: ['Machine learning potential'], title: 'Disorder-dependent Li diffusion in Li_{6}PS_{5}Cl investigated by machine learning potential', authors: 'Lee, J.\u2020, Ju, S.\u2020, Hwang, S., You, J., **Jung, J.**, Kang, Y.* & Han, S.*', venue: 'ACS Appl. Mater. Interfaces 16, 46442', doi: '10.1021/acsami.4c08865' },
     { fields: ['AI-driven property prediction'], title: 'Predicting melting temperature of inorganic crystals via crystal graph neural network enhanced by transfer learning', authors: 'Kim, J.\u2020, **Jung, J.\u2020**, Kim, S. & Han, S.*', venue: 'Comput. Mater. Sci. 234, 112783', doi: '10.1016/j.commatsci.2024.112783' },
   ]},
   { year: '2023', items: [
